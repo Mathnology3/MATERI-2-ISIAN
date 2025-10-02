@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solver Transformasi Geometri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+        
+        // Add custom Tailwind config for extra small screens
+        tailwind.config = {
+            theme: {
+                extend: {
+                    screens: {
+                        'xs': '475px',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .solution-card {
+            transition: all 0.3s ease;
+        }
+        .solution-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .math-display {
+            background: #f8fafc;
+            border-left: 4px solid #3b82f6;
+            padding: 0.75rem;
+            margin: 0.75rem 0;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+        }
+        .definition-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin: 0.75rem 0;
+        }
+        @media (min-width: 640px) {
+            .definition-box {
+                padding: 1.5rem;
+                margin: 1rem 0;
+            }
+        }
+        .answer-box {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin: 0.75rem 0;
+            font-weight: bold;
+        }
+        @media (min-width: 640px) {
+            .answer-box {
+                padding: 1rem;
+                margin: 1rem 0;
+            }
+        }
+        .proof-step {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            border-radius: 6px;
+        }
+        @media (min-width: 640px) {
+            .proof-step {
+                padding: 1rem;
+            }
+        }
+        
+        /* Responsive text sizing */
+        .responsive-text-sm {
+            font-size: 0.875rem;
+        }
+        @media (min-width: 640px) {
+            .responsive-text-sm {
+                font-size: 1rem;
+            }
+        }
+        
+        /* Better mobile spacing */
+        .mobile-spacing {
+            padding: 0.5rem;
+        }
+        @media (min-width: 640px) {
+            .mobile-spacing {
+                padding: 1rem;
+            }
+        }
+        
+        /* Ensure math doesn't overflow */
+        .MathJax {
+            font-size: 0.9em !important;
+        }
+        @media (min-width: 640px) {
+            .MathJax {
+                font-size: 1em !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-2 sm:px-4 py-4 sm:py-8 max-w-7xl">
+        <header class="text-center mb-6 sm:mb-8">
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-2 sm:mb-4 px-2">Transformasi Geometri</h1>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="bg-white rounded-lg shadow-lg mb-6 sm:mb-8 mx-1 sm:mx-0">
+            <div class="flex border-b">
+                <button onclick="showTab('theory')" id="theoryTab" class="flex-1 px-3 sm:px-6 py-2 sm:py-3 text-sm sm:text-base font-semibold text-blue-600 border-b-2 border-blue-600 bg-blue-50">📚 <span class="hidden xs:inline">Materi</span></button>
+                <button onclick="showTab('problems')" id="problemsTab" class="flex-1 px-3 sm:px-6 py-2 sm:py-3 text-sm sm:text-base font-semibold text-gray-600 hover:text-blue-600 hover:bg-blue-50">📝 <span class="hidden xs:inline">Soal</span></button>
+            </div>
+        </div>
+
+        <!-- Theory Section -->
+        <div id="theorySection" class="space-y-6 sm:space-y-8 px-1 sm:px-0">
+            <!-- Definition Box -->
+            <div class="definition-box">
+                <h2 class="text-xl sm:text-2xl font-bold mb-3">📚 Definisi Transformasi</h2>
+                <p class="text-base sm:text-lg mb-2">Suatu relasi $T: V \to V$ disebut <strong>transformasi</strong> jika dan hanya jika:</p>
+                <ul class="list-disc list-inside mt-2 space-y-1 text-sm sm:text-base">
+                    <li><strong>Fungsi:</strong> Setiap titik $P \in V$ memiliki tepat satu bayangan $T(P)$</li>
+                    <li><strong>Bijektif:</strong> $T$ adalah fungsi satu-satu dan onto</li>
+                    <li><strong>Invertible:</strong> Terdapat $T^{-1}$ sehingga $T \circ T^{-1} = T^{-1} \circ T = I$</li>
+                </ul>
+            </div>
+
+            <!-- Syarat Transformasi -->
+            <div class="bg-white rounded-lg shadow-lg mobile-spacing sm:p-6">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-4">🔍 Syarat-Syarat Transformasi</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-3 sm:p-4">
+                        <h3 class="text-base sm:text-lg font-semibold text-green-800 mb-2 sm:mb-3">✅ 1. Fungsi (Well-defined)</h3>
+                        <p class="text-gray-700 mb-2 text-sm sm:text-base">Setiap titik input memiliki tepat satu output:</p>
+                        <div class="math-display">
+                            $\forall P \in V, \exists! T(P) \in V$
+                        </div>
+                        <p class="text-xs sm:text-sm text-gray-600">Artinya: Tidak ada titik yang memiliki lebih dari satu bayangan</p>
+                    </div>
+
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 sm:p-4">
+                        <h3 class="text-base sm:text-lg font-semibold text-blue-800 mb-2 sm:mb-3">🎯 2. Injektif (One-to-One)</h3>
+                        <p class="text-gray-700 mb-2 text-sm sm:text-base">Titik berbeda memiliki bayangan berbeda:</p>
+                        <div class="math-display">
+                            $T(P_1) = T(P_2) \Rightarrow P_1 = P_2$
+                        </div>
+                        <p class="text-xs sm:text-sm text-gray-600">Artinya: Tidak ada dua titik yang dipetakan ke titik yang sama</p>
+                    </div>
+
+                    <div class="bg-purple-50 border border-purple-200 rounded-lg p-3 sm:p-4">
+                        <h3 class="text-base sm:text-lg font-semibold text-purple-800 mb-2 sm:mb-3">🌐 3. Surjektif (Onto)</h3>
+                        <p class="text-gray-700 mb-2 text-sm sm:text-base">Setiap titik adalah bayangan dari suatu titik:</p>
+                        <div class="math-display">
+                            $\forall Q \in V, \exists P \in V : T(P) = Q$
+                        </div>
+                        <p class="text-xs sm:text-sm text-gray-600">Artinya: Semua titik di bidang dapat dicapai</p>
+                    </div>
+
+                    <div class="bg-orange-50 border border-orange-200 rounded-lg p-3 sm:p-4">
+                        <h3 class="text-base sm:text-lg font-semibold text-orange-800 mb-2 sm:mb-3">🔄 4. Invertible</h3>
+                        <p class="text-gray-700 mb-2 text-sm sm:text-base">Memiliki fungsi kebalikan:</p>
+                        <div class="math-display">
+                            $\exists T^{-1} : T \circ T^{-1} = T^{-1} \circ T = I$
+                        </div>
+                        <p class="text-xs sm:text-sm text-gray-600">Artinya: Transformasi dapat "dibatalkan"</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jenis-jenis Transformasi -->
+            <div class="bg-white rounded-lg shadow-lg mobile-spacing sm:p-6">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-4">🎨 Jenis-Jenis Transformasi</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                    <div class="space-y-4">
+                        <div class="bg-gradient-to-r from-blue-100 to-blue-200 rounded-lg p-3 sm:p-4">
+                            <h3 class="text-base sm:text-lg font-semibold text-blue-800 mb-2">🔄 Refleksi (Pencerminan)</h3>
+                            <p class="text-gray-700 mb-2 text-sm sm:text-base">Pencerminan terhadap garis atau titik</p>
+                            <div class="math-display text-sm">
+                                $T(P) = P'$ dimana garis sumbu adalah sumbu simetri $\overline{PP'}$
+                            </div>
+                            <p class="text-xs text-gray-600">Sifat: Mempertahankan jarak, mengubah orientasi</p>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-green-100 to-green-200 rounded-lg p-3 sm:p-4">
+                            <h3 class="text-base sm:text-lg font-semibold text-green-800 mb-2">↗️ Translasi (Pergeseran)</h3>
+                            <p class="text-gray-700 mb-2 text-sm sm:text-base">Pergeseran dengan vektor tetap</p>
+                            <div class="math-display text-sm">
+                                $T(P) = P + \vec{v}$ atau $T(x,y) = (x+a, y+b)$
+                            </div>
+                            <p class="text-xs text-gray-600">Sifat: Mempertahankan bentuk dan orientasi</p>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-purple-100 to-purple-200 rounded-lg p-3 sm:p-4">
+                            <h3 class="text-base sm:text-lg font-semibold text-purple-800 mb-2">🌀 Rotasi (Perputaran)</h3>
+                            <p class="text-gray-700 mb-2 text-sm sm:text-base">Perputaran dengan pusat dan sudut tertentu</p>
+                            <div class="math-display text-sm">
+                                $T(P) = R_\theta(P-O) + O$ dimana $O$ adalah pusat rotasi
+                            </div>
+                            <p class="text-xs text-gray-600">Sifat: Mempertahankan jarak dan bentuk</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-gradient-to-r from-red-100 to-red-200 rounded-lg p-3 sm:p-4">
+                            <h3 class="text-base sm:text-lg font-semibold text-red-800 mb-2">📏 Dilatasi (Penskalaan)</h3>
+                            <p class="text-gray-700 mb-2 text-sm sm:text-base">Pembesaran/pengecilan dengan pusat tertentu</p>
+                            <div class="math-display text-sm">
+                                $T(P) = O + k(P-O)$ dimana $k$ adalah faktor skala
+                            </div>
+                            <p class="text-xs text-gray-600">Sifat: Mengubah ukuran, mempertahankan bentuk</p>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-yellow-100 to-yellow-200 rounded-lg p-3 sm:p-4">
+                            <h3 class="text-base sm:text-lg font-semibold text-yellow-800 mb-2">🔄 Inversi</h3>
+                            <p class="text-gray-700 mb-2 text-sm sm:text-base">Inversi terhadap lingkaran</p>
+                            <div class="math-display text-sm">
+                                $|OP| \cdot |OP'| = r^2$ dimana $P'$ adalah bayangan $P$
+                            </div>
+                            <p class="text-xs text-gray-600">Sifat: Mempertahankan sudut, mengubah jarak</p>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-indigo-100 to-indigo-200 rounded-lg p-3 sm:p-4">
+                            <h3 class="text-base sm:text-lg font-semibold text-indigo-800 mb-2">🔗 Komposisi</h3>
+                            <p class="text-gray-700 mb-2 text-sm sm:text-base">Gabungan beberapa transformasi</p>
+                            <div class="math-display text-sm">
+                                $(T_1 \circ T_2)(P) = T_1(T_2(P))$
+                            </div>
+                            <p class="text-xs text-gray-600">Sifat: Hasil transformasi juga transformasi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cara Membuktikan -->
+            <div class="bg-white rounded-lg shadow-lg mobile-spacing sm:p-6">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-4">🔬 Langkah Membuktikan Transformasi</h2>
+                
+                <div class="space-y-4">
+                    <div class="bg-gray-50 border-l-4 border-gray-400 p-3 sm:p-4">
+                        <h3 class="text-base sm:text-lg font-semibold text-gray-800 mb-2">Langkah 1: Periksa Fungsi</h3>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1 text-sm sm:text-base">
+                            <li>Pastikan setiap titik memiliki tepat satu bayangan</li>
+                            <li>Periksa apakah definisi lengkap untuk semua titik di domain</li>
+                            <li>Pastikan tidak ada ambiguitas dalam definisi</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-blue-50 border-l-4 border-blue-400 p-3 sm:p-4">
+                        <h3 class="text-base sm:text-lg font-semibold text-blue-800 mb-2">Langkah 2: Buktikan Injektif</h3>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1 text-sm sm:text-base">
+                            <li>Ambil $T(P_1) = T(P_2)$</li>
+                            <li>Tunjukkan bahwa hal ini mengimplikasikan $P_1 = P_2$</li>
+                            <li>Gunakan sifat-sifat geometri atau aljabar</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-green-50 border-l-4 border-green-400 p-3 sm:p-4">
+                        <h3 class="text-base sm:text-lg font-semibold text-green-800 mb-2">Langkah 3: Buktikan Surjektif</h3>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1 text-sm sm:text-base">
+                            <li>Ambil sembarang titik $Q$ di bidang</li>
+                            <li>Konstruksi titik $P$ sehingga $T(P) = Q$</li>
+                            <li>Verifikasi bahwa konstruksi selalu berhasil</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-purple-50 border-l-4 border-purple-400 p-3 sm:p-4">
+                        <h3 class="text-base sm:text-lg font-semibold text-purple-800 mb-2">Langkah 4: Konstruksi Invers</h3>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1 text-sm sm:text-base">
+                            <li>Definisikan $T^{-1}$ berdasarkan konstruksi surjektif</li>
+                            <li>Verifikasi $T \circ T^{-1} = I$ dan $T^{-1} \circ T = I$</li>
+                            <li>Pastikan $T^{-1}$ juga merupakan fungsi</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contoh Bukan Transformasi -->
+            <div class="bg-white rounded-lg shadow-lg mobile-spacing sm:p-6">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-4">❌ Contoh yang BUKAN Transformasi</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-3 sm:p-4">
+                        <h3 class="text-base sm:text-lg font-semibold text-red-800 mb-2">🚫 Proyeksi ke Garis</h3>
+                        <p class="text-gray-700 mb-2 text-sm sm:text-base">$T(P) =$ proyeksi tegak lurus $P$ ke garis $g$</p>
+                        <div class="text-xs sm:text-sm text-gray-600">
+                            <strong>Masalah:</strong> Tidak injektif - banyak titik dipetakan ke titik yang sama
+                        </div>
+                    </div>
+
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-3 sm:p-4">
+                        <h3 class="text-base sm:text-lg font-semibold text-red-800 mb-2">🚫 Fungsi Kuadrat</h3>
+                        <p class="text-gray-700 mb-2 text-sm sm:text-base">$T(x,y) = (x^2, y)$</p>
+                        <div class="text-xs sm:text-sm text-gray-600">
+                            <strong>Masalah:</strong> Tidak injektif - $T(2,0) = T(-2,0) = (4,0)$
+                        </div>
+                    </div>
+
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-3 sm:p-4">
+                        <h3 class="text-base sm:text-lg font-semibold text-red-800 mb-2">🚫 Pemetaan ke Subset</h3>
+                        <p class="text-gray-700 mb-2 text-sm sm:text-base">$T(P) = $ titik terdekat di lingkaran</p>
+                        <div class="text-xs sm:text-sm text-gray-600">
+                            <strong>Masalah:</strong> Tidak surjektif - titik di dalam lingkaran tidak tercapai
+                        </div>
+                    </div>
+
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-3 sm:p-4">
+                        <h3 class="text-base sm:text-lg font-semibold text-red-800 mb-2">🚫 Definisi Tidak Lengkap</h3>
+                        <p class="text-gray-700 mb-2 text-sm sm:text-base">$T(P) = P + (1,0)$ hanya untuk $x > 0$</p>
+                        <div class="text-xs sm:text-sm text-gray-600">
+                            <strong>Masalah:</strong> Tidak terdefinisi untuk semua titik
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tips dan Trik -->
+            <div class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-lg mobile-spacing sm:p-6">
+                <h2 class="text-xl sm:text-2xl font-bold mb-4">💡 Tips dan Trik</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-semibold mb-2">🎯 Strategi Pembuktian</h3>
+                        <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
+                            <li>Mulai dengan memeriksa apakah relasi adalah fungsi</li>
+                            <li>Gunakan kontrapositif untuk membuktikan injektif</li>
+                            <li>Konstruksi eksplisit untuk membuktikan surjektif</li>
+                            <li>Verifikasi dengan contoh khusus</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-base sm:text-lg font-semibold mb-2">⚠️ Peringatan Umum</h3>
+                        <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
+                            <li>Hati-hati dengan kasus khusus (titik pada garis, pusat, dll)</li>
+                            <li>Periksa domain dan kodomain dengan teliti</li>
+                            <li>Jangan lupa memverifikasi semua kondisi</li>
+                            <li>Perhatikan definisi yang bercabang</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Problems Section -->
+        <div id="problemsSection" class="space-y-6 sm:space-y-8 px-1 sm:px-0" style="display: none;">
+            <!-- Problem Selector -->
+            <div class="bg-white rounded-lg shadow-lg mobile-spacing sm:p-6">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-4">Pilih Soal:</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3">
+                    <button onclick="showSolution(1)" class="bg-blue-500 hover:bg-blue-600 text-white px-2 sm:px-4 py-2 rounded-lg transition-colors text-sm sm:text-base">Soal 1</button>
+                    <button onclick="showSolution(2)" class="bg-blue-500 hover:bg-blue-600 text-white px-2 sm:px-4 py-2 rounded-lg transition-colors text-sm sm:text-base">Soal 2</button>
+                    <button onclick="showSolution(3)" class="bg-blue-500 hover:bg-blue-600 text-white px-2 sm:px-4 py-2 rounded-lg transition-colors text-sm sm:text-base">Soal 3</button>
+                    <button onclick="showSolution(4)" class="bg-blue-500 hover:bg-blue-600 text-white px-2 sm:px-4 py-2 rounded-lg transition-colors text-sm sm:text-base">Soal 4</button>
+                    <button onclick="showSolution(5)" class="bg-blue-500 hover:bg-blue-600 text-white px-2 sm:px-4 py-2 rounded-lg transition-colors text-sm sm:text-base">Soal 5</button>
+                    <button onclick="showSolution(6)" class="bg-blue-500 hover:bg-blue-600 text-white px-2 sm:px-4 py-2 rounded-lg transition-colors text-sm sm:text-base">Soal 6</button>
+                    <button onclick="showSolution(7)" class="bg-blue-500 hover:bg-blue-600 text-white px-2 sm:px-4 py-2 rounded-lg transition-colors text-sm sm:text-base">Soal 7</button>
+                    <button onclick="showSolution(8)" class="bg-blue-500 hover:bg-blue-600 text-white px-2 sm:px-4 py-2 rounded-lg transition-colors text-sm sm:text-base">Soal 8</button>
+                    <button onclick="showSolution(9)" class="bg-blue-500 hover:bg-blue-600 text-white px-2 sm:px-4 py-2 rounded-lg transition-colors text-sm sm:text-base">Soal 9</button>
+                    <button onclick="showSolution(10)" class="bg-blue-500 hover:bg-blue-600 text-white px-2 sm:px-4 py-2 rounded-lg transition-colors text-sm sm:text-base">Soal 10</button>
+                </div>
+            </div>
+
+            <!-- Solution Display -->
+            <div id="solutionContainer" class="bg-white rounded-lg shadow-lg mobile-spacing sm:p-6">
+                <div class="text-center text-gray-500 py-8">
+                    <h3 class="text-lg sm:text-xl font-semibold mb-2">Pilih soal untuk melihat penyelesaian</h3>
+                    <p class="text-sm sm:text-base">Klik salah satu tombol soal di atas untuk memulai</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab Navigation Functions
+        function showTab(tabName) {
+            // Hide all sections
+            document.getElementById('theorySection').style.display = 'none';
+            document.getElementById('problemsSection').style.display = 'none';
+            
+            // Reset tab styles
+            document.getElementById('theoryTab').className = 'flex-1 px-3 sm:px-6 py-2 sm:py-3 text-sm sm:text-base font-semibold text-gray-600 hover:text-blue-600 hover:bg-blue-50';
+            document.getElementById('problemsTab').className = 'flex-1 px-3 sm:px-6 py-2 sm:py-3 text-sm sm:text-base font-semibold text-gray-600 hover:text-blue-600 hover:bg-blue-50';
+            
+            // Show selected section and update tab style
+            if (tabName === 'theory') {
+                document.getElementById('theorySection').style.display = 'block';
+                document.getElementById('theoryTab').className = 'flex-1 px-3 sm:px-6 py-2 sm:py-3 text-sm sm:text-base font-semibold text-blue-600 border-b-2 border-blue-600 bg-blue-50';
+            } else if (tabName === 'problems') {
+                document.getElementById('problemsSection').style.display = 'block';
+                document.getElementById('problemsTab').className = 'flex-1 px-3 sm:px-6 py-2 sm:py-3 text-sm sm:text-base font-semibold text-blue-600 border-b-2 border-blue-600 bg-blue-50';
+            }
+            
+            // Re-render MathJax for the visible content
+            if (window.MathJax) {
+                MathJax.typesetPromise().then(() => {
+                    console.log('MathJax rendering complete for tab: ' + tabName);
+                }).catch((err) => console.log('MathJax error: ' + err.message));
+            }
+        }
+
+        const solutions = {
+            1: {
+                title: "Soal 1: Refleksi terhadap Garis",
+                problem: `Diberikan garis $g$ pada bidang Euclides $V$. Ditetapkan relasi $T$ sebagai berikut:
+                <br>a) $T(P) = P$ jika $P \\in g$
+                <br>b) $T(P) = Q$ jika $g$ sumbu dari $\\overline{PQ}$`,
+                analysis: `<strong>Analisis:</strong> Ini adalah definisi refleksi (pencerminan) terhadap garis $g$.`,
+                solution: `
+                <div class="proof-step">
+                    <strong>1. Fungsi:</strong> Untuk setiap titik $P \\in V$, terdapat tepat satu bayangan:
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Jika $P \\in g$, maka $T(P) = P$ (unik)</li>
+                        <li>Jika $P \\notin g$, maka terdapat tepat satu titik $Q$ sehingga $g$ adalah sumbu $\\overline{PQ}$</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>2. Injektif (satu-satu):</strong> Jika $T(P_1) = T(P_2)$, maka $P_1 = P_2$
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Refleksi mempertahankan jarak ke garis sumbu</li>
+                        <li>Setiap titik memiliki refleksi yang unik</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>3. Surjektif (onto):</strong> Untuk setiap $Q \\in V$, terdapat $P$ sehingga $T(P) = Q$
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Jika $Q \\in g$, maka $P = Q$ dan $T(P) = P = Q$</li>
+                        <li>Jika $Q \\notin g$, maka $P$ adalah refleksi $Q$ terhadap $g$</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>4. Invertible:</strong> $T^{-1} = T$ (refleksi adalah involusi)
+                    <br>$T(T(P)) = P$ untuk semua $P \\in V$
+                </div>`,
+                answer: "YA, T merupakan transformasi (refleksi terhadap garis g)"
+            },
+            2: {
+                title: "Soal 2: Homothety dengan Pusat A",
+                problem: `Diberikan titik $A$ pada bidang Euclides $V$. Ditetapkan relasi $T$:
+                <br>a) $T(P) = A$ jika $P = A$
+                <br>b) $T(P) = P'$ sehingga $P$ titik tengah $\\overline{AP'}$ jika $P \\ne A$`,
+                analysis: `<strong>Analisis:</strong> Ini adalah homothety (dilatasi) dengan pusat $A$ dan faktor skala $k = 2$.`,
+                solution: `
+                <div class="proof-step">
+                    <strong>1. Fungsi:</strong> Untuk setiap $P \\in V$:
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Jika $P = A$, maka $T(P) = A$ (unik)</li>
+                        <li>Jika $P \\ne A$, maka $P'$ ditentukan oleh: $\\overrightarrow{AP'} = 2\\overrightarrow{AP}$ (unik)</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>2. Injektif:</strong> Jika $T(P_1) = T(P_2)$, maka $P_1 = P_2$
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Dilatasi dengan faktor $k \\ne 0$ adalah injektif</li>
+                        <li>$\\overrightarrow{AP_1'} = \\overrightarrow{AP_2'} \\Rightarrow \\overrightarrow{AP_1} = \\overrightarrow{AP_2} \\Rightarrow P_1 = P_2$</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>3. Surjektif:</strong> Untuk setiap $Q \\in V$, terdapat $P$ sehingga $T(P) = Q$
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Jika $Q = A$, maka $P = A$ dan $T(P) = A = Q$</li>
+                        <li>Jika $Q \\ne A$, maka $P$ adalah titik sehingga $\\overrightarrow{AP} = \\frac{1}{2}\\overrightarrow{AQ}$</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>4. Invertible:</strong> $T^{-1}(Q) = P$ dimana $\\overrightarrow{AP} = \\frac{1}{2}\\overrightarrow{AQ}$
+                </div>`,
+                answer: "YA, T merupakan transformasi (homothety dengan pusat A dan faktor skala 2)"
+            },
+            3: {
+                title: "Soal 3: Transformasi Proyeksi Khusus",
+                problem: `Diberikan garis $g$ pada bidang Euclides $V$. Ditetapkan relasi $T$:
+                <br>a) $T(P) = P$ jika $P \\in g$
+                <br>b) $T(P) = Q$ sehingga $P$ titik tengah ruas garis tegak lurus dari $Q$ ke garis $g$, jika $P \\notin g$`,
+                analysis: `<strong>Analisis:</strong> Ini adalah transformasi yang memetakan titik ke posisi sehingga titik asli menjadi titik tengah proyeksi tegak lurus.`,
+                solution: `
+                <div class="proof-step">
+                    <strong>1. Fungsi:</strong> Untuk setiap $P \\in V$:
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Jika $P \\in g$, maka $T(P) = P$ (unik)</li>
+                        <li>Jika $P \\notin g$, maka $Q$ ditentukan unik: $P$ adalah titik tengah proyeksi tegak lurus $Q$ ke $g$</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>2. Injektif:</strong> Jika $T(P_1) = T(P_2) = Q$, maka $P_1 = P_2$
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Jika $P_1, P_2 \\in g$, maka $Q = P_1 = P_2$</li>
+                        <li>Jika $P_1, P_2 \\notin g$, maka keduanya adalah titik tengah proyeksi $Q$ yang sama, sehingga $P_1 = P_2$</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>3. Surjektif:</strong> Untuk setiap $Q \\in V$, terdapat $P$ sehingga $T(P) = Q$
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Jika $Q \\in g$, maka $P = Q$ dan $T(P) = P = Q$</li>
+                        <li>Jika $Q \\notin g$, maka $P$ adalah titik tengah antara $Q$ dan proyeksi tegak lurus $Q$ ke $g$</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>4. Invertible:</strong> $T^{-1}$ dapat dikonstruksi dengan aturan kebalikan
+                </div>`,
+                answer: "YA, T merupakan transformasi"
+            },
+            4: {
+                title: "Soal 4: Homothety dengan Pusat A dan Faktor -1",
+                problem: `Diberikan titik $A$ pada bidang Euclides $V$. Ditetapkan relasi $T$:
+                <br>a) $T(P) = A$ jika $P = A$
+                <br>b) $T(P) = Q$ sehingga $A$ titik tengah $\\overline{PQ}$, jika $P \\ne A$`,
+                analysis: `<strong>Analisis:</strong> Ini adalah rotasi 180° dengan pusat $A$ (atau homothety dengan faktor -1).`,
+                solution: `
+                <div class="proof-step">
+                    <strong>1. Fungsi:</strong> Untuk setiap $P \\in V$:
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Jika $P = A$, maka $T(P) = A$ (unik)</li>
+                        <li>Jika $P \\ne A$, maka $Q$ ditentukan oleh: $\\overrightarrow{AQ} = -\\overrightarrow{AP}$ (unik)</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>2. Injektif:</strong> Jika $T(P_1) = T(P_2)$, maka $P_1 = P_2$
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>$\\overrightarrow{AQ} = -\\overrightarrow{AP_1} = -\\overrightarrow{AP_2}$</li>
+                        <li>$\\Rightarrow \\overrightarrow{AP_1} = \\overrightarrow{AP_2} \\Rightarrow P_1 = P_2$</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>3. Surjektif:</strong> Untuk setiap $Q \\in V$, terdapat $P$ sehingga $T(P) = Q$
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Jika $Q = A$, maka $P = A$ dan $T(P) = A = Q$</li>
+                        <li>Jika $Q \\ne A$, maka $P$ adalah titik sehingga $\\overrightarrow{AP} = -\\overrightarrow{AQ}$</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>4. Invertible:</strong> $T^{-1} = T$ (rotasi 180° adalah involusi)
+                    <br>$T(T(P)) = P$ untuk semua $P \\in V$
+                </div>`,
+                answer: "YA, T merupakan transformasi (rotasi 180° dengan pusat A)"
+            },
+            5: {
+                title: "Soal 5: Inversi terhadap Lingkaran",
+                problem: `Pada bidang Euclides $V$ diberikan lingkaran $L$ dengan jari-jari $r$ dan pusat $A$. Ditetapkan relasi $T$:
+                <br>a) $T(P) = A$ jika $P = A$
+                <br>b) $T(P) = P$ jika $P \\in L$
+                <br>c) $T(P) = Q$ sehingga $AP \\cdot AQ = r^2$ jika $P \\ne A, P \\notin L$`,
+                analysis: `<strong>Analisis:</strong> Ini adalah inversi terhadap lingkaran $L$, tetapi dengan modifikasi pada pusat.`,
+                solution: `
+                <div class="proof-step">
+                    <strong>Masalah:</strong> Definisi pada kondisi (a) tidak konsisten dengan inversi standar.
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Dalam inversi standar, pusat lingkaran tidak memiliki bayangan (tidak terdefinisi)</li>
+                        <li>Definisi $T(A) = A$ membuat transformasi tidak bijektif</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>Analisis Surjektifitas:</strong>
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Tidak ada titik $P$ yang dapat dipetakan ke titik di dalam lingkaran (kecuali $A$)</li>
+                        <li>Jika $Q$ berada di dalam lingkaran dengan $|AQ| < r$, maka tidak ada $P \\ne A$ sehingga $T(P) = Q$</li>
+                        <li>Karena $AP \\cdot AQ = r^2$ dan $|AQ| < r$, maka $|AP| > r$ (di luar lingkaran)</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>Kesimpulan:</strong> Transformasi tidak surjektif karena titik-titik di dalam lingkaran (selain $A$) tidak memiliki prapeta.
+                </div>`,
+                answer: "TIDAK, T bukan transformasi karena tidak surjektif"
+            },
+            6: {
+                title: "Soal 6: Fungsi dengan Definisi Bercabang",
+                problem: `Diberikan relasi $T: V \\to V$ yang ditetapkan sebagai berikut. Apabila $P(x,y) \\in V$ maka:
+                <br>a) $T(P) = (x+1, y)$ untuk $x \\geq 0$
+                <br>b) $T(P) = (x-1, y)$ untuk $x < 0$`,
+                analysis: `<strong>Analisis:</strong> Ini adalah translasi yang berbeda tergantung pada posisi titik relatif terhadap sumbu-y.`,
+                solution: `
+                <div class="proof-step">
+                    <strong>1. Fungsi:</strong> Untuk setiap $P(x,y) \\in V$, terdapat tepat satu bayangan:
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Jika $x \\geq 0$, maka $T(P) = (x+1, y)$</li>
+                        <li>Jika $x < 0$, maka $T(P) = (x-1, y)$</li>
+                        <li>Definisi lengkap dan tidak tumpang tindih</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>2. Injektif:</strong> Jika $T(P_1) = T(P_2)$, maka $P_1 = P_2$
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Komponen $y$ tidak berubah, jadi $y_1 = y_2$</li>
+                        <li>Untuk komponen $x$: translasi dengan vektor berbeda pada domain berbeda tetap injektif</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>3. Surjektif:</strong> Untuk setiap $Q(u,v) \\in V$, terdapat $P$ sehingga $T(P) = Q$
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Jika $u \\geq 1$, maka $P = (u-1, v)$ dengan $u-1 \\geq 0$</li>
+                        <li>Jika $u < 1$, maka $P = (u+1, v)$ dengan $u+1 < 2$</li>
+                        <li>Masalah: titik $(1, v)$ memiliki dua prapeta!</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>Masalah Surjektifitas:</strong> Titik $(1, v)$ dapat diperoleh dari:
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>$P_1 = (0, v)$: $T(P_1) = (0+1, v) = (1, v)$</li>
+                        <li>$P_2 = (2, v)$: $T(P_2) = (2-1, v) = (1, v)$ (SALAH! $2 \\geq 0$ jadi $T(P_2) = (3, v)$)</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>Koreksi Analisis:</strong> Sebenarnya transformasi ini bijektif:
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>Domain $x \\geq 0$ dipetakan ke $x \\geq 1$</li>
+                        <li>Domain $x < 0$ dipetakan ke $x < -1$</li>
+                        <li>Tidak ada tumpang tindih dalam range</li>
+                    </ul>
+                </div>`,
+                answer: "YA, T merupakan transformasi"
+            },
+            7: {
+                title: "Soal 7: Translasi Umum",
+                problem: `Diberikan relasi $T: V \\to V$ yang ditetapkan sebagai berikut. Untuk setiap $P(x,y) \\in V$, $T(P) = (x+a, y+b)$.`,
+                analysis: `<strong>Analisis:</strong> Ini adalah translasi dengan vektor $(a, b)$.`,
+                solution: `
+                <div class="proof-step">
+                    <strong>1. Fungsi:</strong> Untuk setiap $P(x,y) \\in V$, terdapat tepat satu bayangan $T(P) = (x+a, y+b)$
+                </div>
+                <div class="proof-step">
+                    <strong>2. Injektif:</strong> Jika $T(P_1) = T(P_2)$, maka:
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>$(x_1+a, y_1+b) = (x_2+a, y_2+b)$</li>
+                        <li>$\\Rightarrow x_1+a = x_2+a$ dan $y_1+b = y_2+b$</li>
+                        <li>$\\Rightarrow x_1 = x_2$ dan $y_1 = y_2$</li>
+                        <li>$\\Rightarrow P_1 = P_2$</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>3. Surjektif:</strong> Untuk setiap $Q(u,v) \\in V$, ambil $P = (u-a, v-b)$
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>$T(P) = T(u-a, v-b) = ((u-a)+a, (v-b)+b) = (u, v) = Q$</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>4. Invertible:</strong> $T^{-1}(Q) = (u-a, v-b)$ untuk $Q(u,v)$
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>$T^{-1}$ adalah translasi dengan vektor $(-a, -b)$</li>
+                        <li>$T \\circ T^{-1} = T^{-1} \\circ T = I$ (identitas)</li>
+                    </ul>
+                </div>`,
+                answer: "YA, T merupakan transformasi (translasi dengan vektor (a,b))"
+            },
+            8: {
+                title: "Soal 8: Penskalaan Horizontal",
+                problem: `Diberikan relasi $T: V \\to V$ yang ditetapkan sebagai berikut. Untuk setiap $P(x,y) \\in V$, $T(P) = (ax, y)$ dengan $a \\ne 0$.`,
+                analysis: `<strong>Analisis:</strong> Ini adalah penskalaan (scaling) horizontal dengan faktor $a$.`,
+                solution: `
+                <div class="proof-step">
+                    <strong>1. Fungsi:</strong> Untuk setiap $P(x,y) \\in V$, terdapat tepat satu bayangan $T(P) = (ax, y)$
+                </div>
+                <div class="proof-step">
+                    <strong>2. Injektif:</strong> Jika $T(P_1) = T(P_2)$, maka:
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>$(ax_1, y_1) = (ax_2, y_2)$</li>
+                        <li>$\\Rightarrow ax_1 = ax_2$ dan $y_1 = y_2$</li>
+                        <li>Karena $a \\ne 0$, maka $x_1 = x_2$</li>
+                        <li>$\\Rightarrow P_1 = P_2$</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>3. Surjektif:</strong> Untuk setiap $Q(u,v) \\in V$, ambil $P = (\\frac{u}{a}, v)$
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>$T(P) = T(\\frac{u}{a}, v) = (a \\cdot \\frac{u}{a}, v) = (u, v) = Q$</li>
+                        <li>Karena $a \\ne 0$, maka $\\frac{u}{a}$ terdefinisi untuk semua $u \\in \\mathbb{R}$</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>4. Invertible:</strong> $T^{-1}(Q) = (\\frac{u}{a}, v)$ untuk $Q(u,v)$
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>$T^{-1}$ adalah penskalaan horizontal dengan faktor $\\frac{1}{a}$</li>
+                        <li>$T \\circ T^{-1} = T^{-1} \\circ T = I$</li>
+                    </ul>
+                </div>`,
+                answer: "YA, T merupakan transformasi (penskalaan horizontal dengan faktor a)"
+            },
+            9: {
+                title: "Soal 9: Invers Komposisi 3 Transformasi",
+                problem: `Apabila $T_1, T_2,$ dan $T_3$ masing-masing transformasi, buktikan bahwa:
+                $$$(T_1 \\circ T_2 \\circ T_3)^{-1} = T_3^{-1} \\circ T_2^{-1} \\circ T_1^{-1}$$$`,
+                analysis: `<strong>Analisis:</strong> Ini adalah sifat umum invers komposisi fungsi yang dapat dibuktikan dengan menunjukkan bahwa kedua ruas saling invers.`,
+                solution: `
+                <div class="proof-step">
+                    <strong>Bukti:</strong> Kita akan menunjukkan bahwa $(T_3^{-1} \\circ T_2^{-1} \\circ T_1^{-1}) \\circ (T_1 \\circ T_2 \\circ T_3) = I$
+                </div>
+                <div class="proof-step">
+                    <strong>Langkah 1:</strong> Hitung komposisi dari kiri ke kanan:
+                    $$\\begin{align}
+                    &(T_3^{-1} \\circ T_2^{-1} \\circ T_1^{-1}) \\circ (T_1 \\circ T_2 \\circ T_3)\\\\
+                    &= T_3^{-1} \\circ T_2^{-1} \\circ T_1^{-1} \\circ T_1 \\circ T_2 \\circ T_3
+                    \\end{align}$$
+                </div>
+                <div class="proof-step">
+                    <strong>Langkah 2:</strong> Gunakan sifat asosiatif komposisi:
+                    $$\\begin{align}
+                    &= T_3^{-1} \\circ T_2^{-1} \\circ (T_1^{-1} \\circ T_1) \\circ T_2 \\circ T_3\\\\
+                    &= T_3^{-1} \\circ T_2^{-1} \\circ I \\circ T_2 \\circ T_3\\\\
+                    &= T_3^{-1} \\circ T_2^{-1} \\circ T_2 \\circ T_3
+                    \\end{align}$$
+                </div>
+                <div class="proof-step">
+                    <strong>Langkah 3:</strong> Lanjutkan penyederhanaan:
+                    $$\\begin{align}
+                    &= T_3^{-1} \\circ (T_2^{-1} \\circ T_2) \\circ T_3\\\\
+                    &= T_3^{-1} \\circ I \\circ T_3\\\\
+                    &= T_3^{-1} \\circ T_3\\\\
+                    &= I
+                    \\end{align}$$
+                </div>
+                <div class="proof-step">
+                    <strong>Langkah 4:</strong> Dengan cara serupa, dapat ditunjukkan:
+                    $$(T_1 \\circ T_2 \\circ T_3) \\circ (T_3^{-1} \\circ T_2^{-1} \\circ T_1^{-1}) = I$$
+                </div>
+                <div class="proof-step">
+                    <strong>Kesimpulan:</strong> Karena kedua komposisi menghasilkan identitas, maka:
+                    $$(T_1 \\circ T_2 \\circ T_3)^{-1} = T_3^{-1} \\circ T_2^{-1} \\circ T_1^{-1}$$
+                </div>`,
+                answer: "TERBUKTI: Invers komposisi adalah komposisi invers dalam urutan terbalik"
+            },
+            10: {
+                title: "Soal 10: Invers Komposisi n Transformasi",
+                problem: `Apabila $T_1, T_2, \\ldots, T_n$ masing-masing transformasi, buktikan bahwa:
+                $$(T_1 \\circ T_2 \\circ \\cdots \\circ T_n)^{-1} = T_n^{-1} \\circ T_{n-1}^{-1} \\circ \\cdots \\circ T_2^{-1} \\circ T_1^{-1}$$`,
+                analysis: `<strong>Analisis:</strong> Ini adalah generalisasi soal 9 untuk $n$ transformasi. Dapat dibuktikan dengan induksi matematika.`,
+                solution: `
+                <div class="proof-step">
+                    <strong>Bukti dengan Induksi Matematika:</strong>
+                </div>
+                <div class="proof-step">
+                    <strong>Basis Induksi ($n = 1$):</strong>
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>$(T_1)^{-1} = T_1^{-1}$ ✓</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>Basis Induksi ($n = 2$):</strong>
+                    <ul class="list-disc list-inside ml-4 mt-2">
+                        <li>$(T_1 \\circ T_2)^{-1} = T_2^{-1} \\circ T_1^{-1}$ (sifat dasar invers komposisi) ✓</li>
+                    </ul>
+                </div>
+                <div class="proof-step">
+                    <strong>Hipotesis Induksi:</strong> Asumsikan untuk $k < n$:
+                    $$(T_1 \\circ T_2 \\circ \\cdots \\circ T_k)^{-1} = T_k^{-1} \\circ T_{k-1}^{-1} \\circ \\cdots \\circ T_1^{-1}$$
+                </div>
+                <div class="proof-step">
+                    <strong>Langkah Induksi:</strong> Untuk $n$ transformasi:
+                    $$\\begin{align}
+                    &(T_1 \\circ T_2 \\circ \\cdots \\circ T_n)^{-1}\\\\
+                    &= ((T_1 \\circ T_2 \\circ \\cdots \\circ T_{n-1}) \\circ T_n)^{-1}
+                    \\end{align}$$
+                </div>
+                <div class="proof-step">
+                    <strong>Gunakan sifat invers komposisi 2 fungsi:</strong>
+                    $$\\begin{align}
+                    &= T_n^{-1} \\circ (T_1 \\circ T_2 \\circ \\cdots \\circ T_{n-1})^{-1}
+                    \\end{align}$$
+                </div>
+                <div class="proof-step">
+                    <strong>Gunakan hipotesis induksi:</strong>
+                    $$\\begin{align}
+                    &= T_n^{-1} \\circ (T_{n-1}^{-1} \\circ T_{n-2}^{-1} \\circ \\cdots \\circ T_1^{-1})\\\\
+                    &= T_n^{-1} \\circ T_{n-1}^{-1} \\circ T_{n-2}^{-1} \\circ \\cdots \\circ T_1^{-1}
+                    \\end{align}$$
+                </div>
+                <div class="proof-step">
+                    <strong>Kesimpulan:</strong> Dengan prinsip induksi matematika, rumus berlaku untuk semua $n \\geq 1$.
+                </div>`,
+                answer: "TERBUKTI: Invers komposisi n transformasi adalah komposisi invers dalam urutan terbalik"
+            }
+        };
+
+        function showSolution(problemNumber) {
+            const solution = solutions[problemNumber];
+            const container = document.getElementById('solutionContainer');
+            
+            container.innerHTML = `
+                <div class="solution-card">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-4">${solution.title}</h2>
+                    
+                    <div class="bg-blue-50 border-l-4 border-blue-400 p-3 sm:p-4 mb-4 sm:mb-6">
+                        <h3 class="text-base sm:text-lg font-semibold text-blue-800 mb-2">📝 Soal:</h3>
+                        <div class="text-gray-700 text-sm sm:text-base">${solution.problem}</div>
+                    </div>
+                    
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-3 sm:p-4 mb-4 sm:mb-6">
+                        <h3 class="text-base sm:text-lg font-semibold text-yellow-800 mb-2">🔍 Analisis:</h3>
+                        <div class="text-gray-700 text-sm sm:text-base">${solution.analysis}</div>
+                    </div>
+                    
+                    <div class="bg-gray-50 border-l-4 border-gray-400 p-3 sm:p-4 mb-4 sm:mb-6">
+                        <h3 class="text-base sm:text-lg font-semibold text-gray-800 mb-2">📊 Penyelesaian Detail:</h3>
+                        <div class="text-gray-700 text-sm sm:text-base">${solution.solution}</div>
+                    </div>
+                    
+                    <div class="answer-box">
+                        <h3 class="text-base sm:text-lg font-semibold mb-2">✅ Jawaban:</h3>
+                        <div class="text-base sm:text-lg">${solution.answer}</div>
+                    </div>
+                </div>
+            `;
+            
+            // Re-render MathJax
+            if (window.MathJax) {
+                MathJax.typesetPromise([container]).then(() => {
+                    console.log('MathJax rendering complete');
+                }).catch((err) => console.log('MathJax error: ' + err.message));
+            }
+            
+            // Smooth scroll to solution
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show theory tab by default
+            showTab('theory');
+            
+            // Wait a bit for MathJax to load, then render
+            setTimeout(() => {
+                if (window.MathJax) {
+                    MathJax.typesetPromise().then(() => {
+                        console.log('Initial MathJax rendering complete');
+                    }).catch((err) => console.log('MathJax error: ' + err.message));
+                }
+            }, 1000);
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98810b1535db411c',t:'MTc1OTM3NTAxMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
